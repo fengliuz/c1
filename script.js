@@ -83,7 +83,8 @@ function showFinalMessage(){
   showingFinal=true;
   finalMessageEl.classList.add('show');
   spawnConfetti(200);
-  setTimeout(()=>{finalMessageEl.classList.remove('show');showingFinal=false;cycles=0;},6000);
+  setTimeout(()=>{finalMessageEl.classList.remove('show');
+    showingFinal=false;cycles=0;},6000);
 }
 
 
@@ -97,7 +98,11 @@ btn.addEventListener('click',()=>{
         audioBirthdayMusic.play()
     }, 3000);
   setTimeout(()=>btn.remove(),500);
-  setTimeout(()=>{reveal.classList.add('show'); revealed=true;},600);
+  setTimeout(()=>{reveal.classList.add('show')
+    showBalloons();
+    startConfetti();
+    startStack(); 
+     ;revealed=true;},600);
   showBalloons();
   startConfetti();
   showPhoto(0);
@@ -163,15 +168,62 @@ function showFinalMessage(){
 function startStack() {
   revealed = true;
   initStack();
-  const interval = setInterval(()=>{
-    if(currentIdx>=photos.length){ clearInterval(interval); showFinalMessage(); }
-    else nextCard();
-  },2000);
+
+  const interval = setInterval(() => {
+    // Stop once all cards thrown
+    if (currentIdx >= photos.length) {
+      clearInterval(interval);
+      playFinalVideo(); // ✅ Now this runs after all photos done
+    } else {
+      nextCard();
+    }
+  }, 2000);
+}
+
+function nextCard() {
+  const topCard = photos[currentIdx];
+  topCard.classList.add('throw');
+
+  // Move remaining cards “up” in stack
+  for (let i = currentIdx + 1; i < photos.length; i++) {
+    let p = photos[i];
+    let idx = parseInt(p.getAttribute('data-index'));
+    p.setAttribute('data-index', idx - 1);
+  }
+
+  currentIdx++;
+}
+
+function playFinalVideo() {
+  const video = document.getElementById('birthdayVideo');
+  video.classList.add('show');
+  video.currentTime = 0;        
+
+  // play sound off to avoid block
+  const playPromise = video.play();
+  if (playPromise !== undefined) {
+    playPromise.then(() => {
+      console.log('Video playing 🎬');
+    }).catch(() => {
+      console.warn('Autoplay blocked. Waiting for user gesture.');
+      document.body.addEventListener('click', () => video.play(), { once: true });
+    });
+  }
+
+  video.onended = () => {
+    video.classList.remove('show');
+    showFinalMessage();
+    audioBirthdayMusic.play()
+
+      photos.forEach((p, i) => {
+    p.classList.remove('throw');
+    p.setAttribute('data-index', i);
+  });
+  currentIdx = 0;
+    startStack()
+  };
 }
 
 
 
-setTimeout(() => {
-    alert('ahau ahau ahau')
 
-}, 15000);
