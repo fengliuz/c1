@@ -96,6 +96,7 @@ btn.addEventListener('click',()=>{
     audioBirthday.play()
     setTimeout(() => {
         audioBirthdayMusic.play()
+        audioBirthdayMusic.loop=true
     }, 3000);
   setTimeout(()=>btn.remove(),500);
   setTimeout(()=>{reveal.classList.add('show')
